@@ -7,51 +7,273 @@
   <title>لقاحي - متابع التلقيح الجزائري</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0d9488;
+      --primary-soft: #ccfbf1;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      display: flex;
-      min-height: 100vh;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
     }
     .card {
-      background: #ffffff;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
-      max-width: 440px;
-      width: 100%;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-      text-align: center;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
     .badge {
-      display: inline-block;
-      background: #ccfbf1;
-      color: #0f766e;
+      background: var(--primary-soft);
+      color: var(--primary);
       font-weight: 700;
-      padding: 6px 12px;
+      font-size: 13px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 14px;
-      margin-bottom: 12px;
     }
-    h1 { margin: 0 0 8px; font-size: 24px; }
-    p { margin: 0 0 16px; color: #475569; line-height: 1.6; }
-    .status { font-size: 13px; color: #0d9488; font-weight: 600; }
+    h1 { margin: 6px 0 4px; font-size: 24px; }
+    p.sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+    }
+    .progress-wrap { margin-top: 12px; }
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .vaccine-list { display: grid; gap: 8px; margin-top: 10px; }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+    .item.done {
+      background: var(--ok-soft);
+      border-color: #86efac;
+    }
+    .item-title { font-weight: 700; font-size: 15px; }
+    .item-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .check-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .item.done .check-btn {
+      background: var(--ok);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-sec {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="badge">تطبيق PWA</div>
-    <h1>لقاحي</h1>
-    <p>متابع تلقيحات الأطفال في الجزائر من الولادة حتى البلوغ مع التوصيات ومعلومات العائلة.</p>
-    <div class="status" id="sw-status">جاري تفعيل العمل بدون إنترنت...</div>
-  </main>
+  <div class="app">
+    <section class="card">
+      <div class="top">
+        <div>
+          <span class="badge">تطبيق PWA</span>
+          <h1>لقاحي</h1>
+          <p class="sub">متابع تلقيحات الأطفال في الجزائر مع حفظ محلي آمن على الهاتف.</p>
+        </div>
+      </div>
+      <div class="status" id="sw-status">جاري التحقق من وضع العمل بدون إنترنت...</div>
+
+      <div class="grid-2">
+        <div>
+          <label for="child-name">اسم الطفل</label>
+          <input id="child-name" type="text" placeholder="مثال: آدم" />
+        </div>
+        <div>
+          <label for="child-dob">تاريخ الميلاد</label>
+          <input id="child-dob" type="date" />
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="top">
+          <span style="font-size:14px;font-weight:700;">نسبة إتمام الجرعات</span>
+          <span id="progress-text" style="font-size:14px;font-weight:700;color:var(--primary);">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 4px;font-size:18px;">جدول التلقيحات</h2>
+      <p class="sub">اضغط على زر الحالة لتحديث كل جرعة (يُحفظ تلقائياً).</p>
+      <div class="vaccine-list" id="vaccine-list"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 6px;font-size:18px;">ملاحظات العائلة والطبيب</h2>
+      <textarea id="notes" rows="3" placeholder="اكتب اسم العيادة، رقم الدفتر الصحي، أو أي ملاحظة..."></textarea>
+      <div class="actions">
+        <button class="btn-sec" id="reset-btn" type="button">إعادة ضبط الجرعات</button>
+      </div>
+    </section>
+  </div>
 
   <script>
+    const STORAGE_KEY = 'liqqahi_data_v1';
+    const VACCINES = [
+      { id: 'bcg_hbv0', name: 'BCG + التهاب الكبد B (الجرعة 0)', age: 'عند الولادة' },
+      { id: 'm1', name: 'التهاب الكبد B (الجرعة 1)', age: 'شهر 1' },
+      { id: 'm2', name: 'الخماسي + شلل الأطفال + المكورات الرئوية (1)', age: 'شهر 2' },
+      { id: 'm4', name: 'الخماسي + شلل الأطفال + المكورات الرئوية (2)', age: 'شهر 4' },
+      { id: 'm11', name: 'الحصبة والحميراء (RR) + الجرعة الداعمة', age: 'شهر 11' },
+      { id: 'm12', name: 'المكورات الرئوية (الجرعة الداعمة)', age: 'شهر 12' },
+      { id: 'm18', name: 'الخماسي + شلل الأطفال (الجرعة الداعمة)', age: 'شهر 18' }
+    ];
+
+    const state = {
+      name: '',
+      dob: '',
+      notes: '',
+      done: {}
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        state.name = saved.name || '';
+        state.dob = saved.dob || '';
+        state.notes = saved.notes || '';
+        state.done = saved.done || {};
+      } catch (_) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderProgress();
+    }
+
+    function renderProgress() {
+      const doneCount = VACCINES.filter(v => !!state.done[v.id]).length;
+      const pct = Math.round((doneCount / VACCINES.length) * 100);
+      document.getElementById('progress-text').textContent = `${pct}% (${doneCount}/${VACCINES.length})`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    function renderVaccines() {
+      const container = document.getElementById('vaccine-list');
+      container.innerHTML = '';
+      VACCINES.forEach(v => {
+        const isDone = !!state.done[v.id];
+        const row = document.createElement('div');
+        row.className = `item ${isDone ? 'done' : ''}`;
+        row.innerHTML = `
+          <div>
+            <div class="item-title">${v.name}</div>
+            <div class="item-meta">الموعد: ${v.age}</div>
+          </div>
+          <button class="check-btn" type="button">${isDone ? 'مكتمل ✓' : 'تأكيد'}</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          state.done[v.id] = !state.done[v.id];
+          saveState();
+          renderVaccines();
+        });
+        container.appendChild(row);
+      });
+      renderProgress();
+    }
+
+    loadState();
+    const nameEl = document.getElementById('child-name');
+    const dobEl = document.getElementById('child-dob');
+    const notesEl = document.getElementById('notes');
+    nameEl.value = state.name;
+    dobEl.value = state.dob;
+    notesEl.value = state.notes;
+
+    nameEl.addEventListener('input', e => { state.name = e.target.value; saveState(); });
+    dobEl.addEventListener('change', e => { state.dob = e.target.value; saveState(); });
+    notesEl.addEventListener('input', e => { state.notes = e.target.value; saveState(); });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      state.done = {};
+      saveState();
+      renderVaccines();
+    });
+
+    renderVaccines();
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
@@ -66,3 +288,4 @@
   </script>
 </body>
 </html>
+
